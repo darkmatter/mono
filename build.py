@@ -42,7 +42,7 @@ from healing import add_healing, add_moves
 
 FAMILY = "Darkmatter Mono"
 FILE_NAME = FAMILY.replace(" ", "")
-VERSION = "2.300"
+VERSION = "2.400"
 
 HERE = Path(__file__).parent
 SOURCES = HERE / "sources"

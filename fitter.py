@@ -99,14 +99,14 @@ class Stemmed(NamedTuple):
 
 
 # These would leave their cell half empty. Slabs fill it, and they tell i, l and 1
-# apart. The f and r have none, but arms as wide for their height as in Source Code
-# Pro. That of r is level, as in Inter. That of f is Source Code Pro's round hook,
-# with a low bar, so that there is as much room between the two.
+# apart. The f and r have none, but arms. That of r is short, and it bends soon and
+# comes down a little at its end, as in Cousine. That of f is Source Code Pro's round
+# hook, with a low bar, so that there is as much room between the two.
 STEMMED = {
     "dotlessi": Stemmed((0, 0), foot=(0.28, 0.28), flag=0.28),
     "l.ss02": Stemmed((0, 0.31), flag=0.25),
     "uni0237": Stemmed((0.44, 0), flag=0.36, tip=0.20),
-    "r": Stemmed((0, 0), arch=Arch(reach=0.52, crown=0.76, round=0.8, drop=0)),
+    "r": Stemmed((0, 0), arch=Arch(reach=0.47, crown=0.62, round=0.9, drop=0.12)),
     "f": Stemmed((0.25, 0.34), arch=Arch(reach=0.425, crown=0.45, round=1, drop=0.2), lower=0.04),
     "one": Stemmed((0.27, 0), foot=(0.28, 0.28)),
 }
