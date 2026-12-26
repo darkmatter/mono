@@ -36,7 +36,9 @@ COLON = 65  # how far its upper dot moves up, to the x-height
 UNDERSCORE = -220  # how far it moves down, clear of the letters
 QUOTE = 1.25  # growth of ' and " in height
 GRAVE = 1.4
-ARROWS = (range(0x2190, 0x2200), range(0x27F0, 0x2800), range(0x2900, 0x2980))
+ARROWS = (
+    range(0x2190, 0x2200), range(0x27F0, 0x2800), range(0x2900, 0x2980), range(0x1F800, 0x1F900),
+)
 
 
 def is_arrow(char):

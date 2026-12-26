@@ -73,7 +73,9 @@ TRADING = (
 NO_FULL_SIZE = {"sups", "subs", "numr", "dnom", "circled", "squared", "i"}
 ENCLOSING = ("uni20DD", "uni20DE")
 GUILLEMETS = "«»"
-ROUND_SIGNS = "©®°•℗◦"
+# What keeps its proportions, besides the characters that Unicode calls symbols.
+SHAPES = "©®°•℗◦◁▷⊕⊖⊗⊘⨸"
+SHAPE_NAMES = (*ENCLOSING, "diamondwhite_x")
 
 
 class Stemmed(NamedTuple):
@@ -323,11 +325,11 @@ class Fitter:
         return char != "" and unicodedata.category(char) in ("Lu", "Ll", "Lt")
 
     def is_symbol(self, name):
-        if "circled" in name or "squared" in name or name in ENCLOSING:
+        if "circled" in name or "squared" in name or name in SHAPE_NAMES:
             return True
         char = self.char(name)
         return char != "" and (
-            char in ROUND_SIGNS or "\u2460" <= char <= "\u24ff" or signs.is_arrow(char)
+            char in SHAPES or "\u2460" <= char <= "\u24ff" or signs.is_arrow(char)
             or char > "\u2000" and unicodedata.category(char) == "So"
         )
 
