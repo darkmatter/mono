@@ -42,7 +42,7 @@ from healing import add_healing
 
 FAMILY = "Darkmatter Mono"
 FILE_NAME = FAMILY.replace(" ", "")
-VERSION = "2.000"
+VERSION = "2.100"
 
 HERE = Path(__file__).parent
 SOURCES = HERE / "sources"
@@ -59,6 +59,10 @@ WEIGHTS = {
 }
 # Inter's own spacing of the weights in between.
 WEIGHT_MAP = [(100, 100), (400, 400), (500, 490), (600, 580), (700, 670), (800, 780), (900, 900)]
+
+# The weight of Inter that each master is cut from. Regular is a little stronger,
+# because editors show much of the code in dim colours on a dark ground.
+CUT_FROM = {100: 100, 400: 430, 900: 900}
 
 WIDTHS = {
     "Condensed": 75, "SemiCondensed": 87.5, "Normal": 100, "SemiExpanded": 112.5, "Expanded": 125,
@@ -131,7 +135,7 @@ def grid_safe(path):
 
 def cut_master(data, opsz, wght):
     font = instancer.instantiateVariableFont(
-        open_font(data), {"opsz": opsz, "wght": wght},
+        open_font(data), {"opsz": opsz, "wght": CUT_FROM[wght]},
         overlap=instancer.OverlapMode.KEEP_AND_SET_FLAGS,
     )
     font["head"].unitsPerEm = EM

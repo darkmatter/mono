@@ -29,11 +29,12 @@ def follow(original, p, ends, flags):
     for _ in range(6):
         for a, b, c in joins:
             if flags[a] & 1 != flags[c] & 1:
-                # line into curve: turn the handle, leave the line alone
+                # line into curve: turn the handle, leave the line alone. A line so
+                # short that refitting has turned it round has no direction to follow.
                 line, handle = (a, c) if flags[a] & 1 else (c, a)
-                length = math.dist(p[b], p[line])
-                if length > 1:
-                    p[handle] = p[b] + (p[b] - p[line]) * math.dist(p[handle], p[b]) / length
+                length, way = math.dist(p[b], p[line]), p[b] - p[line]
+                if length > 1 and way @ (original[b] - original[line]) > 0:
+                    p[handle] = p[b] + way * math.dist(p[handle], p[b]) / length
             else:
                 # inside a curve, or a point on a straight edge
                 u, v = math.dist(p[a], p[b]), math.dist(p[b], p[c])

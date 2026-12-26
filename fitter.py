@@ -28,18 +28,21 @@ from arches import RUNS, Arch, draw_arch
 from curves import close_up, contours, find_dots, follow, keep_dots, settle
 
 # Inter has 2048 units to the em. With more of them the same outlines come out
-# smaller, which leaves room around them: the x-height is half an em and the cell
-# 0.6 em wide, as in PT Mono.
-EM = 2240
+# smaller, which leaves room for wide letters: the x-height is 0.486 em and the
+# cell 0.6 em wide, as in Source Code Pro.
+EM = 2300
 # The cell at normal width, by optical size (0.6 and 0.55 em). Inter's running
 # text is 8.4% narrower at 32 than at 14; the cell follows that ratio, so it
 # tightens the way Inter does. It never depends on weight, so bold and regular
 # code stay aligned.
-ADVANCE = {14: 1344, 32: 1232}
+ADVANCE = {14: 1380, 32: 1265}
 OPSZ = (14, 32)
 WDTH = (75, 100, 125)  # in percent of the normal cell
 WGHT = (100, 400, 900)
 
+# Inter's bold letters fill the cell. Its light ones are narrower and would look tall
+# and skinny, so letters and digits are as wide as in a bolder weight of Inter.
+WIDTH_FROM = {100: 450, 400: 600, 900: 900}
 SIDEBEARING_POWER = 1.3  # how fast side bearings give way when squeezing
 WIDEN_SHARE = 0.55  # part of the spare width a narrow letter's ink takes up
 LOOSEN = 25  # extra side space for letters about as wide as the cell
@@ -57,7 +60,7 @@ SHAFT_BETWEEN_HEADS = 0.14  # and of one whose heads alone overflow the cell
 # What a narrow letter lends a wide one beside it, in cells. An m between two
 # of them gets the width it has in Inter.
 ROOM = 0.17
-NARROW, WIDE = 0.7, 1.2  # the widths in Inter, in cells, up to and from which they do
+NARROW, WIDE = 0.68, 1.17  # the widths in Inter, in cells, up to and from which they do
 
 X_HEIGHT = 1118
 PIVOT = X_HEIGHT / 2  # italics are centred at half the x-height
@@ -94,17 +97,20 @@ class Stemmed(NamedTuple):
 
 
 # These would leave their cell half empty. Slabs fill it, and they tell i, l and 1
-# apart. The f and r have none, but long arms, as in Source Code Pro.
+# apart. The f and r have none, but long arms: level, as in Inter, and as wide for
+# their height as in Source Code Pro.
 STEMMED = {
     "dotlessi": Stemmed((0, 0), foot=(0.28, 0.28), flag=0.28),
     "l.ss02": Stemmed((0, 0.31), flag=0.25),
     "uni0237": Stemmed((0.44, 0), flag=0.36, tip=0.20),
-    "r": Stemmed((0, 0), arch=Arch(reach=0.50, crown=0.66, round=0.75, drop=0.10)),
-    "f": Stemmed((0.235, 0.33), arch=Arch(reach=0.40, crown=0.55, round=0.75, drop=0.12)),
+    "r": Stemmed((0, 0), arch=Arch(reach=0.52, crown=0.76, round=0.8, drop=0)),
+    "f": Stemmed((0.25, 0.34), arch=Arch(reach=0.38, crown=0.55, round=1, drop=0.05)),
     "one": Stemmed((0.27, 0), foot=(0.28, 0.28)),
 }
 BARE = ("dotlessi", "uni0237", "l.ss02")  # of these, Inter has no more than the stem
-LEFT_OF_MIDDLE = {"uni0237": 0.08}  # in cells: the hook of j may stand out
+# In cells, from the middle: the hook of j may stand out, and below the arm of r
+# there is nothing.
+ASIDE = {"uni0237": -0.08, "r": 0.05}
 
 
 class Master(NamedTuple):
@@ -295,10 +301,13 @@ class Fitter:
             self.dotted[name] = contours(ends) if comma else find_dots(p, ends)
         return self.dotted[name]
 
-    def natural(self, m, name):
-        """Advance and left/right ink edges in Inter."""
-        x = self.outline(m.inter, name)[0][:, 0]
-        return self.fonts[m.inter]["hmtx"][name][0], x.min(), x.max()
+    def natural(self, m, name, wght=None):
+        """Advance and left/right ink edges in Inter, at this weight or another."""
+        rows = []
+        for w in WGHT:
+            x = self.outline((m.opsz, w), name)[0][:, 0]
+            rows.append((self.fonts[m.opsz, w]["hmtx"][name][0], x.min(), x.max()))
+        return [np.interp(wght or m.wght, WGHT, column) for column in zip(*rows)]
 
     def at_weight(self, o, name, t, read=None):
         """Points at weight t, where -1, 0 and 1 are Thin, Regular and Black."""
@@ -368,15 +377,19 @@ class Fitter:
         if name in STEMMED:
             return self.fit_stemmed(m, name, form, room)
         a, k = ADVANCE[m.opsz] * room.width, m.stretch
+        char, letter = self.char(name), self.is_letter(name)
         adv, x0, x1 = self.natural(m, name)
+        start, own = x0, x1 - x0
+        lone = own < 1.5 * self.stem[m.inter]
+        text = not lone and (letter or char != "" and char in digits)
+        if text:
+            adv, x0, x1 = self.natural(m, name, WIDTH_FROM[m.wght])
         ink, lsb, rsb = x1 - x0, x0, adv - x1
         # Letters are fitted to a slightly smaller cell, and the difference goes
         # to both sides. That narrows n, o and e a little so their gaps come
         # closer to those of i, l and t. Wide letters (m, W) keep their width.
-        char, letter = self.char(name), self.is_letter(name)
         loose = LOOSEN * min(1, a / adv) ** 4 if letter and char not in INK else 0
         cell = a - loose
-        lone = ink < 1.5 * self.stem[m.inter]
         if char in INK and not (letter and lone):  # not the plain I
             target = self.grown(m, INK[char] * ADVANCE[m.opsz]) * room.width
             lsb = (a - target) / 2 + signs.LEAN.get(char, 0) * a
@@ -387,15 +400,14 @@ class Fitter:
         else:
             # A lone stem (plain l, I) would only turn into a block, and a wide
             # letter that takes room needs no more than Inter gives it.
-            text = letter or char != "" and char in digits
-            share = WIDEN_SHARE if text and not lone and room.width <= 1 else 0
+            share = WIDEN_SHARE if text and room.width <= 1 else 0
             target = ink + share * (cell - adv)
             # Punctuation, digits and signs sit in the middle of the cell;
             # letters keep the left/right balance Inter gave them.
             lsb = lsb + (cell - adv) * (1 - share) / 2 if letter else (a - target) / 2
         # That was the normal width. The others scale it, except for the stems.
         middle = (lsb + (loose + target) / 2) * k
-        squeeze = min(1, target / ink * max(1, k))
+        squeeze = min(1, target / own * max(1, k))
         # The halves of « would run together if its strokes kept up at all.
         power = 1 if char and char in GUILLEMETS else STEM_POWER[m.wght]
         stem = self.stem[m.inter] * squeeze**power * m.slim
@@ -403,7 +415,7 @@ class Fitter:
         lsb = middle - target / 2 - room.left * m.cell
         p = self.scaled(m, name, target, stem)
         p[:, 0] += lsb
-        self.moves[m][name + form] = Move(x0, target / ink, lsb)
+        self.moves[m][name + form] = Move(start, target / own, lsb)
         return p
 
     def grown(self, m, ink):
@@ -418,10 +430,11 @@ class Fitter:
             p = self.arched(m, name, stem, cell)
         else:
             p = self.scaled(m, name, stem + (sum(letter.arms) - letter.tip) * cell, stem)
-            p[p[:, 0] < 1, 0] -= letter.tip * cell
+            x = self.outline(DEFAULT.inter, name)[0][:, 0]
+            p[x < x.min() + 5, 0] -= letter.tip * cell  # rounded, so not all at the edge
         left, right = self.stem_edges(name, p)
         start, stop = left - letter.reach[0] * cell, right + letter.reach[1] * cell
-        middle = (1 - room.left + room.right) / 2 - LEFT_OF_MIDDLE.get(name, 0) * room.width
+        middle = (1 - room.left + room.right) / 2 + ASIDE.get(name, 0) * room.width
         shift = middle * m.cell - (start + stop) / 2
         p[:, 0] += shift
         # The accents of i, l and j stand over the stem, those of r in the middle.
