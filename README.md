@@ -4,6 +4,27 @@
 
 A variable monospace for code, cut from Inter, with optical sizes, nine weights and an adjustable width. Try it at [dm.sh/products/mono](https://dm.sh/products/mono).
 
+## Install
+
+With [Nix](https://nixos.org), this installs the font for the current user:
+
+```sh
+nix run github:darkmatter/mono
+
+# This will also update to latest version
+nix run github:darkmatter/mono --refresh
+
+```
+
+In a NixOS or nix-darwin configuration, add the flake's default package to `fonts.packages`. Without Nix, install the two `.ttf` files in [`fonts/`](fonts).
+
+For the web, copy [`fonts/web/`](fonts/web) into the site without `glyphs/` and load the stylesheet:
+
+```css
+@import "./fonts/web/index.css";
+```
+
+
 ## Table of Contents
 
 - [Background](#background)
@@ -17,15 +38,15 @@ A variable monospace for code, cut from Inter, with optical sizes, nine weights 
 
 ## Background
 
-The font began by putting Inter in a fixed cell. 
- 
+The font began by putting Inter in a fixed cell.
+
 Then, we took inspiration from some of our favorite monospaced fonts:
   - Source Code Pro
   - Anonymous Pro
   - Monaspace
-  
+
 Notable adaptations:
-  
+
 - The cell width is 1.2 times the x-height, as in the aforementioned fonts. That leaves room around the letters.
 - Letters and digits take their width from a bolder weight of Inter, so regular does not look tall and skinny.
 - Slabs fill the cells of `i`, `j`, `l`, `1` and `I` so you can tell them apart. `f` has a round hook and `r` a long arm instead.
@@ -34,23 +55,6 @@ Notable adaptations:
 - The shapes follow the text size. The cell is 0.6 em wide up to 14 px and narrows to 0.55 em at 32 px.
 - All nine weights have the same cell, so bold never shifts a column.
 
-## Install
-
-With [Nix](https://nixos.org), this installs the font for the current user:
-
-```sh
-nix run github:darkmatter/mono
-```
-
-In a NixOS or nix-darwin configuration, add the flake's default package to `fonts.packages`. Without Nix, install the two `.ttf` files in [`fonts/`](fonts).
-
-For the web, copy [`fonts/web/`](fonts/web) into the site without `glyphs/` and load the stylesheet:
-
-```css
-@import "./fonts/web/index.css";
-```
-
-There is one file per alphabet, and a browser downloads only what the page shows. Plain English requires ~0.3MB.
 
 ## Usage
 
