@@ -1,0 +1,49 @@
+{
+  "family": "Darkmatter Mono",
+  "version": "Version 2.000; monospaced, derived from Inter 4.001",
+  "designer": "After Inter by Rasmus Andersson",
+  "manufacturer": "Darkmatter",
+  "copyright": "Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter). Monospaced adaptation copyright 2026 The Inter Mono Project Authors and Darkmatter.",
+  "license": "SIL Open Font License 1.1",
+  "licenseUrl": "https://openfontlicense.org",
+  "unitsPerEm": 2240,
+  "ascender": 1984,
+  "descender": -494,
+  "lineGap": 0,
+  "capHeight": 1490,
+  "xHeight": 1118,
+  "axes": {
+    "opsz": {
+      "name": "Optical Size",
+      "min": 14.0,
+      "default": 14.0,
+      "max": 32.0
+    },
+    "wdth": {
+      "name": "Width",
+      "min": 75.0,
+      "default": 100.0,
+      "max": 125.0
+    },
+    "wght": {
+      "name": "Weight",
+      "min": 100.0,
+      "default": 400.0,
+      "max": 900.0
+    }
+  },
+  "styles": [
+    {
+      "subfamily": "Regular",
+      "fullName": "Darkmatter Mono",
+      "postScriptName": "DarkmatterMono-Regular",
+      "glyphs": 3797
+    },
+    {
+      "subfamily": "Italic",
+      "fullName": "Darkmatter Mono Italic",
+      "postScriptName": "DarkmatterMono-Italic",
+      "glyphs": 3761
+    }
+  ]
+}

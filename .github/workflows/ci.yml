@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  fonts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v31
+      - run: nix flake check
+      - name: Install the fonts
+        run: |
+          nix run
+          fc-list | grep -F "Darkmatter Mono"
+      - name: Rebuild the fonts
+        run: nix develop --command ./build.py
+      - name: Compare them with the committed ones
+        run: |
+          git add --all fonts
+          git diff --cached --exit-code --stat -- fonts
