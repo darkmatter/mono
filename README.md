@@ -28,7 +28,7 @@ Notable adaptations:
   
 - The cell width is 1.2 times the x-height, as in the aforementioned fonts. That leaves room around the letters.
 - Letters and digits take their width from a bolder weight of Inter, so regular does not look tall and skinny.
-- Slabs fill the cells of `i`, `j`, `l`, `1` and `I` you can tell them apart. `f` and `r` have long arms instead.
+- Slabs fill the cells of `i`, `j`, `l`, `1` and `I` so you can tell them apart. `f` has a round hook and `r` a long arm instead.
 - Brackets and braces are wider and a little bolder than in Inter, and dots, commas and operators are larger.
 - `0` has a slash. Dots, commas and quotes are round.
 - The shapes follow the text size. The cell is 0.6 em wide up to 14 px and narrows to 0.55 em at 32 px.

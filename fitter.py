@@ -89,6 +89,7 @@ class Stemmed(NamedTuple):
     flag: float = 0
     tip: float = 0  # the straight end of the left arm, which leaves the curve its shape
     arch: Arch | None = None  # that of f and r; the arms are then the bar of f
+    lower: float = 0  # how far below Inter's that bar is, in em
 
     @property
     def reach(self):
@@ -97,20 +98,21 @@ class Stemmed(NamedTuple):
 
 
 # These would leave their cell half empty. Slabs fill it, and they tell i, l and 1
-# apart. The f and r have none, but long arms: level, as in Inter, and as wide for
-# their height as in Source Code Pro.
+# apart. The f and r have none, but arms as wide for their height as in Source Code
+# Pro. That of r is level, as in Inter. That of f is Source Code Pro's round hook,
+# with a low bar, so that there is as much room between the two.
 STEMMED = {
     "dotlessi": Stemmed((0, 0), foot=(0.28, 0.28), flag=0.28),
     "l.ss02": Stemmed((0, 0.31), flag=0.25),
     "uni0237": Stemmed((0.44, 0), flag=0.36, tip=0.20),
     "r": Stemmed((0, 0), arch=Arch(reach=0.52, crown=0.76, round=0.8, drop=0)),
-    "f": Stemmed((0.25, 0.34), arch=Arch(reach=0.38, crown=0.55, round=1, drop=0.05)),
+    "f": Stemmed((0.25, 0.34), arch=Arch(reach=0.425, crown=0.45, round=1, drop=0.2), lower=0.04),
     "one": Stemmed((0.27, 0), foot=(0.28, 0.28)),
 }
 BARE = ("dotlessi", "uni0237", "l.ss02")  # of these, Inter has no more than the stem
-# In cells, from the middle: the hook of j may stand out, and below the arm of r
-# there is nothing.
-ASIDE = {"uni0237": -0.08, "r": 0.05}
+# In cells, from the middle: the hook of j may stand out, and below the arms of f
+# and r there is nothing.
+ASIDE = {"uni0237": -0.08, "f": 0.045, "r": 0.05}
 
 
 class Master(NamedTuple):
@@ -456,6 +458,7 @@ class Fitter:
             bar = p[contours(ends)[0]]
             sides = left - letter.arms[0] * cell, right + letter.arms[1] * cell
             bar[:, 0] = np.where(bar[:, 0] < left, *sides)
+            bar[:, 1] -= letter.lower * EM
         for runs in RUNS[name, len(p)]:
             draw_arch(p, runs, letter.arch, cell)
         return p
