@@ -15,10 +15,17 @@ A variable monospace for code, cut from Inter, with optical sizes, nine weights 
 
 ## Background
 
-The font began as Inter in a fixed cell. Since 2.0 it is drawn for code. The numbers come from measuring PT Mono, Source Code Pro, Monaspace Neon and Xenon, and Anonymous Pro. Small letters and digits come closest to Source Code Pro, capitals and brackets to Monaspace Neon.
-
-- The cell is 1.2 times as wide as the x-height is tall, as in those fonts. That leaves room around the letters.
-- Slabs fill the cells of `i`, `j`, `l`, `1` and `I`, and tell them apart. `f` and `r` have long arms instead.
+The font began by putting Inter in a fixed cell. 
+ 
+Then, we took inspiration from some of our favorite monospaced fonts:
+  - Source Code Pro
+  - Anonymous Pro
+  - Monaspace
+  
+Notable adaptations:
+  
+- The cell width is 1.2 times the x-height, as in the aforementioned fonts. That leaves room around the letters.
+- Slabs fill the cells of `i`, `j`, `l`, `1` and `I` you can tell them apart. `f` and `r` have long arms instead.
 - Brackets and braces are wider and a little bolder than in Inter, and dots, commas and operators are larger.
 - `0` has a slash. Dots, commas and quotes are round.
 - The shapes follow the text size. The cell is 0.6 em wide up to 14 px and narrows to 0.55 em at 32 px.
@@ -32,15 +39,15 @@ With [Nix](https://nixos.org), this installs the font for the current user:
 nix run github:darkmatter/mono
 ```
 
-Without Nix, install the two `.ttf` files in [`fonts/`](fonts). In a NixOS or nix-darwin configuration, add the flake's default package to `fonts.packages`.
+In a NixOS or nix-darwin configuration, add the flake's default package to `fonts.packages`. Without Nix, install the two `.ttf` files in [`fonts/`](fonts).
 
-For the web, copy [`fonts/web/`](fonts/web) into the site, without its `glyphs/` folder, and load the stylesheet:
+For the web, copy [`fonts/web/`](fonts/web) into the site without `glyphs/` and load the stylesheet:
 
 ```css
 @import "./fonts/web/index.css";
 ```
 
-There is one file per alphabet, and a browser downloads only what the page shows. Plain English text needs 0.3 MB, and 0.4 MB more if there is italic.
+There is one file per alphabet, and a browser downloads only what the page shows. Plain English requires ~0.3MB.
 
 ## Usage
 
@@ -50,15 +57,15 @@ code {
 }
 ```
 
-Browsers and macOS pick the optical size from the font size. Apps without optical sizes show the 14 px cut. The width of the cell in em depends on the optical size and the width setting, never on the weight.
+Browsers and macOS pick the optical size from the font size. Apps without optical sizes show the 14 px cut. Cell width in em depends on optical size and the width setting, never on weight.
 
-Most of Inter's stylistic sets and character variants are there, such as `ss01` for open digits and `cv11` for a single-storey `a`. The slashed `0`, the tailed `l`, the `I` with serifs and the round commas are the only forms. Ligatures, kerning and Inter's own contextual alternates are left out, because they would break the grid.
+Most of Inter's stylistic sets and character variants are there, such as `ss01` for open digits and `cv11` for a single-storey `a`. The slashed `0`, tailed `l`, `I` with serifs and round commas have no alternates. Ligatures, kerning and Inter's own contextual alternates are left out because they would break the grid.
 
-In VS Code, set the weight with `editor.fontWeight`. A `wght` in `editor.fontVariations` applies to bold text too, which then looks no bolder than the rest.
+In VS Code, set the weight with `editor.fontWeight`. Setting `wght` in `editor.fontVariations` applies to bold text too, so bold looks no bolder than regular.
 
 ### Width
 
-The width axis (`wdth`) is given in percent of the normal cell:
+The width axis (`wdth`) is a percentage of the normal cell:
 
 | `wdth` | Cell up to 14 px | Cell at 32 px |
 | --- | --- | --- |
@@ -78,7 +85,7 @@ The named styles are the nine weights at normal width, so an app that offers not
 
 `m w M W æ œ % @` take room from `i j l r t f I`, from punctuation such as `. , : '` and from the space between two words. Accented, Greek and Cyrillic letters do the same. Digits and punctuation stay put, and a word after an indent, a bullet or `//` starts where it always did, so rows line up.
 
-- Browsers and most macOS apps do this by themselves. In CSS, `font-variant-ligatures: no-contextual` turns it off.
+- Browsers and most macOS apps have this on by default. In CSS, `font-variant-ligatures: no-contextual` turns it off.
 - VS Code: `"editor.fontLigatures": true` turns it on.
 - Ghostty: `font-feature = -calt` turns it off. At the cursor, letters go back to their normal form; `font-shaping-break = no-cursor` stops that.
 
@@ -92,12 +99,12 @@ This needs [uv](https://docs.astral.sh/uv/), which `nix develop` provides. It re
 
 Two things in `fonts/web/` are for a page about the font:
 
-- `metadata.json` has its names, axes and measures.
-- `glyphs/` shows every glyph, also the hundreds that no character leads to. With its stylesheet, glyph *n* is the character `U+F0000` plus *n* in the family `Darkmatter Mono Glyphs`. `regular.json` and `italic.json` have the name and the characters of each glyph, in the same order.
+- `metadata.json` has its names, axes and metrics.
+- `glyphs/` shows every glyph, including the hundreds with no character. With its stylesheet loaded, glyph *n* maps to `U+F0000` + *n* in the `Darkmatter Mono Glyphs` family. `regular.json` and `italic.json` list each glyph's name and characters in the same order.
 
 ## Contributing
 
-The cell and the proportions of letters are constants at the top of `fitter.py`, those of signs at the top of `signs.py`. `arches.py` draws the arms of `f` and `r`, and `healing.py` has the rules for neighbouring letters. After a change, rebuild `fonts/` and look at real code next to Source Code Pro and PT Mono, at 12 px and large.
+Cell and letter proportions are constants at the top of `fitter.py`; sign proportions are at the top of `signs.py`. `arches.py` draws the arms of `f` and `r`, and `healing.py` has the rules for neighbouring letters. After a change, rebuild `fonts/` and look at real code next to Source Code Pro and PT Mono, at 12 px and at large sizes.
 
 The font's name is `FAMILY` in `build.py`. It must not contain "Inter", which is a trademark of Rasmus Andersson.
 
