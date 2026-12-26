@@ -1,6 +1,6 @@
 # Darkmatter Mono
 
-A variable monospace for code, cut from Inter, with optical sizes, nine weights and an adjustable width.
+A variable monospace for code, cut from Inter, with optical sizes, nine weights and an adjustable width. Try it at [dm.sh/products/mono](https://dm.sh/products/mono).
 
 ## Table of Contents
 
