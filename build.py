@@ -139,22 +139,31 @@ def subtables(table, index):
         yield getattr(st, "ExtSubTable", st)
 
 
-def features(font, tag):
+def substitutions(font, tag):
+    """What a feature puts in place of single glyphs, as {name: name}."""
     for rec in font["GSUB"].table.FeatureList.FeatureRecord:
-        if rec.FeatureTag == tag:
-            yield rec.Feature
+        for i in rec.Feature.LookupListIndex if rec.FeatureTag == tag else ():
+            for st in subtables(font["GSUB"].table, i):
+                yield getattr(st, "mapping", {})
 
 
 def swapped_names(font):
     """{name: the name it trades places with}, from DEFAULT_FEATURES."""
     swap = {}
-    for tag in DEFAULT_FEATURES:
-        for feature in features(font, tag):
-            for i in feature.LookupListIndex:
-                for st in subtables(font["GSUB"].table, i):
-                    for a, b in getattr(st, "mapping", {}).items():
-                        if a != b and a not in swap and b not in swap:
-                            swap[a], swap[b] = b, a
+
+    def trade(a, b):
+        if a != b and a not in swap and b not in swap:
+            swap[a], swap[b] = b, a
+
+    pairs = [pair for tag in DEFAULT_FEATURES
+             for mapping in substitutions(font, tag) for pair in mapping.items()]
+    for a, b in pairs:
+        trade(a, b)
+    # Those features leave out a few letters with the square dots of ss07.
+    for mapping in substitutions(font, "ss07"):
+        for a, b in pairs:
+            if a in mapping and b in mapping:
+                trade(mapping[a], mapping[b])
     return swap
 
 
