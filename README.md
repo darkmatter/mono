@@ -1,6 +1,6 @@
 # Darkmatter Mono
 
-[![Darkmatter Mono, in columns that get bolder but never wider](.github/banner.svg)](https://dm.sh/products/mono)
+[![darkmatter mono, in columns that get bolder but never wider](.github/banner.svg)](https://dm.sh/products/mono)
 
 A variable monospace for code, cut from Inter, with optical sizes, nine weights and an adjustable width. Try it at [dm.sh/products/mono](https://dm.sh/products/mono).
 

@@ -18,7 +18,7 @@ HERE = Path(__file__).parent
 FONT = HERE.parent / "fonts" / "DarkmatterMono.ttf"
 
 ABOVE = "0123456789(){}[]<>"
-NAME = " Darkmatter Mono"  # with a cursor after it
+NAME = " darkmatter mono"  # with a cursor after it
 BELOW = "for if => != && +="
 COLUMNS = len(ABOVE)
 WIDTH = 1280  # in pixels; the rest is in font units
@@ -55,7 +55,7 @@ def main():
     svg = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height / pixel:.0f}" '
         f'viewBox="0 0 {width} {height}">',
-        "<title>Darkmatter Mono</title>",
+        f"<title>{NAME.strip()}</title>",
         f'<rect width="{width}" height="{height}" fill="{GROUND}"/>',
         f'<g fill="none" stroke="{ACCENT}" stroke-width="{1.5 * pixel:.0f}">',
         f'<path opacity=".14" d="{grid}"/>',
