@@ -67,10 +67,11 @@ PIVOT = X_HEIGHT / 2  # italics are centred at half the x-height
 # The forms of a letter that trades room, by the edges of its cell that move.
 SIDES = {"": (0, 0), ".left": (1, 0), ".right": (0, 1), ".both": (1, 1)}
 # The letters that do, by code point: Latin with pinyin, Romanian, Vietnamese and
-# Welsh, Greek, and Cyrillic. U+0237 is j without its dot.
+# Welsh, Greek, and Cyrillic. U+0237 is j without its dot, and the glyph of U+0269
+# is also the Greek iota.
 TRADING = (
     range(0x41, 0x180), range(0x1CD, 0x1DD), range(0x218, 0x21C), range(0x237, 0x238),
-    range(0x1E00, 0x1F00), range(0x386, 0x3CF), range(0x400, 0x460),
+    range(0x269, 0x26A), range(0x1E00, 0x1F00), range(0x386, 0x3CF), range(0x400, 0x460),
 )
 # By suffix: small and boxed characters, and the f of fi, which reaches into the i.
 NO_FULL_SIZE = {"sups", "subs", "numr", "dnom", "circled", "squared", "i"}

@@ -75,7 +75,7 @@
   font-stretch: 75% 125%;
   font-display: block;
   src: url("./DarkmatterMono-3360.woff2") format("woff2");
-  unicode-range: U+F0D20-F0ED4;
+  unicode-range: U+F0D20-F0EDD;
 }
 
 @font-face {
@@ -155,5 +155,5 @@
   font-stretch: 75% 125%;
   font-display: block;
   src: url("./DarkmatterMono-Italic-3360.woff2") format("woff2");
-  unicode-range: U+F0D20-F0EB0;
+  unicode-range: U+F0D20-F0EB9;
 }

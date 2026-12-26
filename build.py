@@ -38,11 +38,11 @@ from fontTools.varLib import build as merge_masters
 from fontTools.varLib import instancer
 
 from fitter import DEFAULT, EM, MASTERS, OPSZ, PIVOT, WDTH, WGHT, Fitter
-from healing import add_healing
+from healing import add_healing, add_moves
 
 FAMILY = "Darkmatter Mono"
 FILE_NAME = FAMILY.replace(" ", "")
-VERSION = "2.200"
+VERSION = "2.300"
 
 HERE = Path(__file__).parent
 SOURCES = HERE / "sources"
@@ -346,6 +346,7 @@ def build(source, masters):
     fonts = {m: open_font(masters[m.inter]) for m in MASTERS}
     for m, font in fonts.items():
         assemble(font, fitter, m)
+        add_moves(font, fitter, m.cell)
     stop_clipping(fonts.values())
     italic = fitter.shear > 0
     font, _, _ = merge_masters(designspace(fonts, italic), optimize=True)

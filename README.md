@@ -10,7 +10,7 @@ A variable monospace for code, cut from Inter, with optical sizes, nine weights 
 - [Install](#install)
 - [Usage](#usage)
   - [Width](#width)
-  - [Wide letters next to narrow ones](#wide-letters-next-to-narrow-ones)
+  - [Letters and their neighbours](#letters-and-their-neighbours)
   - [Build](#build)
 - [Contributing](#contributing)
 - [License](#license)
@@ -82,11 +82,15 @@ The width axis (`wdth`) is a percentage of the normal cell:
 
 The named styles are the nine weights at normal width, so an app that offers nothing but named styles stays at 100.
 
-### Wide letters next to narrow ones
+### Letters and their neighbours
 
-`m` and `w` have to squeeze into the cell, while `i` and `l` leave room in theirs. Side by side, the wide letter takes some of that room: in `film`, the `m` is drawn wider and the `l` moves over. Every cell keeps its width, so nothing after it moves. The idea comes from Monaspace, which calls it texture healing. The OpenType feature is `calt`.
+Every cell keeps its width, but how a letter sits in it depends on the letters beside it. The OpenType feature is `calt`.
 
-`m w M W æ œ % @` take room from `i j l r t f I`, from punctuation such as `. , : '` and from the space between two words. Accented, Greek and Cyrillic letters do the same. Digits and punctuation stay put, and a word after an indent, a bullet or `//` starts where it always did, so rows line up.
+`m` and `w` have to squeeze into the cell, while `i` and `l` leave room in theirs. Side by side, the wide letter takes some of that room: in `film`, the `m` is drawn wider and the `l` moves over. The idea comes from Monaspace, which calls it texture healing. `m w M W æ œ % @` take room from `i j l r t f I`, from punctuation such as `. , : '` and from the space between two words.
+
+Where no wide letter takes that room, small `f i j l r t` close up to the rest of the word instead. The first and last letter of `ref` move in by 1/15 of the cell. Inside a word, only the two ends of a row of narrow letters move, half as far: the `f` and the `l` in `profile`.
+
+Accented, Greek and Cyrillic letters do the same. Digits and punctuation stay put, and a wide letter takes no room from an indent or from the space after a bullet or `//`, so rows line up.
 
 - Browsers and most macOS apps have this on by default. In CSS, `font-variant-ligatures: no-contextual` turns it off.
 - VS Code: `"editor.fontLigatures": true` turns it on.
