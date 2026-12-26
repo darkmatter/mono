@@ -1,0 +1,159 @@
+@font-face {
+  font-family: "Darkmatter Mono Glyphs";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+  src: url("./DarkmatterMono-0.woff2") format("woff2");
+  unicode-range: U+F0000-F01DF;
+}
+
+@font-face {
+  font-family: "Darkmatter Mono Glyphs";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+  src: url("./DarkmatterMono-480.woff2") format("woff2");
+  unicode-range: U+F01E0-F03BF;
+}
+
+@font-face {
+  font-family: "Darkmatter Mono Glyphs";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+  src: url("./DarkmatterMono-960.woff2") format("woff2");
+  unicode-range: U+F03C0-F059F;
+}
+
+@font-face {
+  font-family: "Darkmatter Mono Glyphs";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+  src: url("./DarkmatterMono-1440.woff2") format("woff2");
+  unicode-range: U+F05A0-F077F;
+}
+
+@font-face {
+  font-family: "Darkmatter Mono Glyphs";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+  src: url("./DarkmatterMono-1920.woff2") format("woff2");
+  unicode-range: U+F0780-F095F;
+}
+
+@font-face {
+  font-family: "Darkmatter Mono Glyphs";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+  src: url("./DarkmatterMono-2400.woff2") format("woff2");
+  unicode-range: U+F0960-F0B3F;
+}
+
+@font-face {
+  font-family: "Darkmatter Mono Glyphs";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+  src: url("./DarkmatterMono-2880.woff2") format("woff2");
+  unicode-range: U+F0B40-F0D1F;
+}
+
+@font-face {
+  font-family: "Darkmatter Mono Glyphs";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+  src: url("./DarkmatterMono-3360.woff2") format("woff2");
+  unicode-range: U+F0D20-F0ED4;
+}
+
+@font-face {
+  font-family: "Darkmatter Mono Glyphs";
+  font-style: italic;
+  font-weight: 100 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+  src: url("./DarkmatterMono-Italic-0.woff2") format("woff2");
+  unicode-range: U+F0000-F01DF;
+}
+
+@font-face {
+  font-family: "Darkmatter Mono Glyphs";
+  font-style: italic;
+  font-weight: 100 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+  src: url("./DarkmatterMono-Italic-480.woff2") format("woff2");
+  unicode-range: U+F01E0-F03BF;
+}
+
+@font-face {
+  font-family: "Darkmatter Mono Glyphs";
+  font-style: italic;
+  font-weight: 100 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+  src: url("./DarkmatterMono-Italic-960.woff2") format("woff2");
+  unicode-range: U+F03C0-F059F;
+}
+
+@font-face {
+  font-family: "Darkmatter Mono Glyphs";
+  font-style: italic;
+  font-weight: 100 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+  src: url("./DarkmatterMono-Italic-1440.woff2") format("woff2");
+  unicode-range: U+F05A0-F077F;
+}
+
+@font-face {
+  font-family: "Darkmatter Mono Glyphs";
+  font-style: italic;
+  font-weight: 100 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+  src: url("./DarkmatterMono-Italic-1920.woff2") format("woff2");
+  unicode-range: U+F0780-F095F;
+}
+
+@font-face {
+  font-family: "Darkmatter Mono Glyphs";
+  font-style: italic;
+  font-weight: 100 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+  src: url("./DarkmatterMono-Italic-2400.woff2") format("woff2");
+  unicode-range: U+F0960-F0B3F;
+}
+
+@font-face {
+  font-family: "Darkmatter Mono Glyphs";
+  font-style: italic;
+  font-weight: 100 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+  src: url("./DarkmatterMono-Italic-2880.woff2") format("woff2");
+  unicode-range: U+F0B40-F0D1F;
+}
+
+@font-face {
+  font-family: "Darkmatter Mono Glyphs";
+  font-style: italic;
+  font-weight: 100 900;
+  font-stretch: 75% 125%;
+  font-display: block;
+  src: url("./DarkmatterMono-Italic-3360.woff2") format("woff2");
+  unicode-range: U+F0D20-F0EB0;
+}

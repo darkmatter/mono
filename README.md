@@ -34,7 +34,7 @@ nix run github:darkmatter/mono
 
 Without Nix, install the two `.ttf` files in [`fonts/`](fonts). In a NixOS or nix-darwin configuration, add the flake's default package to `fonts.packages`.
 
-For the web, copy [`fonts/web/`](fonts/web) into the site and load its stylesheet:
+For the web, copy [`fonts/web/`](fonts/web) into the site, without its `glyphs/` folder, and load the stylesheet:
 
 ```css
 @import "./fonts/web/index.css";
@@ -90,7 +90,10 @@ The named styles are the nine weights at normal width, so an app that offers not
 
 This needs [uv](https://docs.astral.sh/uv/), which `nix develop` provides. It reads `sources/` and writes `fonts/` in about half a minute. The same sources give the same files, and CI checks that `fonts/` is up to date.
 
-`fonts/web/metadata.json` has the font's names, axes and measures, for a page about it.
+Two things in `fonts/web/` are for a page about the font:
+
+- `metadata.json` has its names, axes and measures.
+- `glyphs/` shows every glyph, also the hundreds that no character leads to. With its stylesheet, glyph *n* is the character `U+F0000` plus *n* in the family `Darkmatter Mono Glyphs`. `regular.json` and `italic.json` have the name and the characters of each glyph, in the same order.
 
 ## Contributing
 

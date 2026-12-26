@@ -21,14 +21,16 @@ from io import BytesIO
 from itertools import chain
 from pathlib import Path
 
-from fontTools import subset
+from fontTools import agl, subset
 from fontTools.designspaceLib import (
     AxisDescriptor,
     DesignSpaceDocument,
     InstanceDescriptor,
     SourceDescriptor,
 )
+from fontTools.fontBuilder import FontBuilder
 from fontTools.otlLib.builder import buildStatTable
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
@@ -48,6 +50,7 @@ INTER = (SOURCES / "InterVariable.ttf", SOURCES / "InterVariable-Italic.ttf")
 INTER_MONO = SOURCES / "InterMono-Regular.ttf"
 OUTPUT = HERE / "fonts"
 WEB = OUTPUT / "web"
+GLYPHS = WEB / "glyphs"
 
 WEIGHTS = {
     "Thin": 100, "ExtraLight": 200, "Light": 300,
@@ -93,6 +96,11 @@ ALPHABETS = {
     "symbols": "U+0E3F, U+2070-209F, U+20D0-20F0, U+2100-2BFF, U+2E00-2E7F, "
                "U+1F100-1F1FF, U+1F800-1F8FF",
 }
+# A page that shows every glyph needs a character for each, and hundreds have
+# none. It gets the font in other pieces: glyph n under the private code
+# GLYPH_CODES + n, and so many glyphs to a file.
+GLYPH_CODES = 0xF0000
+GLYPHS_PER_FILE = 480
 
 
 # -- taking Inter apart ---------------------------------------------------
@@ -357,19 +365,84 @@ def pack_for_web(path, alphabet):
     font.save(WEB / f"{path.stem}-{alphabet}.woff2")
 
 
-def write_css(paths):
-    # Where two ranges have the same character, the rule further down wins.
-    rules = [f"""@font-face {{
-  font-family: "{FAMILY}";
+def glyph_runs(path):
+    """The glyph IDs in each file for a page that shows every glyph."""
+    ids = range(TTFont(path)["maxp"].numGlyphs)
+    return [ids[i:i + GLYPHS_PER_FILE] for i in ids[::GLYPHS_PER_FILE]]
+
+
+def pack_glyphs(path, run):
+    """A run of glyphs of a finished font as WOFF2, each under its private code."""
+    font = open_font(path.read_bytes())
+    order, metrics = font.getGlyphOrder(), font["hmtx"].metrics
+    shown = {GLYPH_CODES + i: order[i] for i in run}
+    for code, name in shown.items():
+        # No code can lead to .notdef itself, and marks have no width.
+        if name == ".notdef" or (metrics[name][0] == 0 and font["glyf"][name].numberOfContours):
+            shown[code] = add_centred(font, name)
+    del font["HVAR"]  # has no widths for the added glyphs, and gvar has them all
+    FontBuilder(font=font).setupCharacterMap(shown)
+    cut = subset.Subsetter(subset.Options(
+        layout_features=[], notdef_outline=True, name_IDs=["*"],
+    ))
+    cut.populate(unicodes=shown)
+    cut.subset(font)
+    font.flavor = "woff2"
+    font.save(GLYPHS / f"{path.stem}-{run.start}.woff2")
+
+
+def add_centred(font, name):
+    """Add a glyph without width that has another one's outline in the middle.
+
+    Marks sit elsewhere at every optical size, so this goes by the large one.
+    """
+    drawn, pen = BoundsPen(None), TTGlyphPen(font.getGlyphSet())
+    font.getGlyphSet(location={"opsz": OPSZ[-1]})[name].draw(drawn)
+    middle = round((drawn.bounds[0] + drawn.bounds[2]) / 2)
+    pen.addComponent(name, (1, 0, 0, 1, -middle, 0))
+    glyf, copy = font["glyf"], f"{name}.centred"
+    font.setGlyphOrder([*font.getGlyphOrder(), copy])
+    glyf[copy] = pen.glyph()
+    font["hmtx"][copy] = (0, glyf[name].xMin - middle)
+    font["gvar"].variations[copy] = []
+    return copy
+
+
+def write_glyph_list(path):
+    """[name, code points...] of every glyph, in the font's order."""
+    font = TTFont(path)
+    codes = font["cmap"].buildReversed()
+    # Of several characters, the one that the glyph is named after comes first.
+    rows = [[name, *sorted(codes.get(name, ()), key=lambda c: (chr(c) != agl.toUnicode(name), c))]
+            for name in font.getGlyphOrder()]
+    style = "italic" if path.stem.endswith("Italic") else "regular"
+    (GLYPHS / f"{style}.json").write_text(
+        "[\n" + ",\n".join(json.dumps(row) for row in rows) + "\n]\n")
+
+
+def font_face(path, family, part, ranges, display):
+    return f"""@font-face {{
+  font-family: "{family}";
   font-style: {"italic" if path.stem.endswith("Italic") else "normal"};
   font-weight: 100 900;
   font-stretch: 75% 125%;
-  font-display: swap;
-  src: url("./{path.stem}-{alphabet}.woff2") format("woff2");
+  font-display: {display};
+  src: url("./{path.stem}-{part}.woff2") format("woff2");
   unicode-range: {ranges};
 }}
-""" for path in paths for alphabet, ranges in reversed(ALPHABETS.items())]
-    (WEB / "index.css").write_text("\n".join(rules))
+"""
+
+
+def write_css(paths):
+    # Where two ranges have the same character, the rule further down wins.
+    (WEB / "index.css").write_text("\n".join(
+        font_face(path, FAMILY, alphabet, ranges, "swap")
+        for path in paths for alphabet, ranges in reversed(ALPHABETS.items())))
+    # Another font has nothing to show for a private code, so don't swap.
+    (GLYPHS / "index.css").write_text("\n".join(
+        font_face(path, f"{FAMILY} Glyphs", run.start,
+                  f"U+{GLYPH_CODES + run[0]:X}-{GLYPH_CODES + run[-1]:X}", "block")
+        for path in paths for run in glyph_runs(path)))
 
 
 def write_metadata(paths):
@@ -407,7 +480,7 @@ def write_metadata(paths):
 
 def main():
     shutil.rmtree(OUTPUT, ignore_errors=True)
-    WEB.mkdir(parents=True)
+    GLYPHS.mkdir(parents=True)
     with ProcessPoolExecutor() as pool:
         cuts = [
             {(o, w): pool.submit(cut_master, font, o, w) for o in OPSZ for w in WGHT}
@@ -417,6 +490,8 @@ def main():
                  for source, cut in zip(INTER, cuts)]
         paths = [font.result() for font in fonts]
         webs = [pool.submit(pack_for_web, path, name) for path in paths for name in ALPHABETS]
+        webs += [pool.submit(pack_glyphs, path, run) for path in paths for run in glyph_runs(path)]
+        webs += [pool.submit(write_glyph_list, path) for path in paths]
         write_css(paths)
         write_metadata(paths)
         for web in webs:
