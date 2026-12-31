@@ -34,15 +34,27 @@ from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables._g_l_y_f import Glyph
 from fontTools.varLib import build as merge_masters
 from fontTools.varLib import instancer
 
-from fitter import DEFAULT, EM, MASTERS, OPSZ, PIVOT, WDTH, WGHT, Fitter
+from fitter import (
+    BOLD,
+    BOLD_MASTERS,
+    DEFAULT,
+    EM,
+    MASTERS,
+    OPSZ,
+    PIVOT,
+    WDTH,
+    WGHT,
+    Fitter,
+)
 from healing import add_healing, add_moves
 
 FAMILY = "Darkmatter Mono"
 FILE_NAME = FAMILY.replace(" ", "")
-VERSION = "2.400"
+VERSION = "2.500"
 
 HERE = Path(__file__).parent
 SOURCES = HERE / "sources"
@@ -62,7 +74,7 @@ WEIGHT_MAP = [(100, 100), (400, 400), (500, 490), (600, 580), (700, 670), (800, 
 
 # The weight of Inter that each master is cut from. Regular is a little stronger,
 # because editors show much of the code in dim colours on a dark ground.
-CUT_FROM = {100: 100, 400: 430, 900: 900}
+CUT_FROM = {100: 100, 400: 430, BOLD: 684, 900: 900}
 
 WIDTHS = {
     "Condensed": 75, "SemiCondensed": 87.5, "Normal": 100, "SemiExpanded": 112.5, "Expanded": 125,
@@ -105,6 +117,7 @@ ALPHABETS = {
 # GLYPH_CODES + n, and so many glyphs to a file.
 GLYPH_CODES = 0xF0000
 GLYPHS_PER_FILE = 480
+NO_ADVANCE = 0xFFFF  # how varLib marks a glyph that a master leaves to the others
 
 
 # -- taking Inter apart ---------------------------------------------------
@@ -249,14 +262,29 @@ def assemble(font, fitter, m):
     glyf = font["glyf"]
     glyf.glyphOrder = order
     glyf.glyphs.update(glyphs)
-    for name in order:
-        glyf[name].recalcBounds(glyf)
-        font["hmtx"].metrics[name] = (advances[name], getattr(glyf[name], "xMin", 0))
+    set_metrics(font, advances)
     move_anchors(font, fitter, m)
     font["post"].isFixedPitch = 1
     font["OS/2"].panose.bProportion = 9
     font["OS/2"].xAvgCharWidth = m.cell
     font["OS/2"].recalcUnicodeRanges(font)
+
+
+def assemble_bold(font, fitter, m, order):
+    """Put the small letters into a master that leaves everything else to the others."""
+    font.setGlyphOrder(order)
+    glyf = font["glyf"]
+    glyf.glyphOrder = order
+    glyf.glyphs = {name: fitter.glyphs[m].get(name, Glyph()) for name in order}
+    set_metrics(font, dict.fromkeys(order, NO_ADVANCE) | fitter.advances[m])
+    del font["GPOS"]
+
+
+def set_metrics(font, advances):
+    glyf = font["glyf"]
+    for name in glyf.keys():
+        glyf[name].recalcBounds(glyf)
+        font["hmtx"].metrics[name] = (advances[name], getattr(glyf[name], "xMin", 0))
 
 
 def stop_clipping(fonts):
@@ -343,10 +371,12 @@ def build(source, masters):
     inter = {cut: open_font(data) for cut, data in masters.items()}
     fitter = Fitter(inter, swapped_names(TTFont(source)))
     fitter.run()
-    fonts = {m: open_font(masters[m.inter]) for m in MASTERS}
-    for m, font in fonts.items():
-        assemble(font, fitter, m)
-        add_moves(font, fitter, m.cell)
+    fonts = {m: open_font(masters[m.inter]) for m in MASTERS + BOLD_MASTERS}
+    for m in MASTERS:
+        assemble(fonts[m], fitter, m)
+        add_moves(fonts[m], fitter, m.cell)
+    for m in BOLD_MASTERS:
+        assemble_bold(fonts[m], fitter, m, fonts[DEFAULT].getGlyphOrder())
     stop_clipping(fonts.values())
     italic = fitter.shear > 0
     font, _, _ = merge_masters(designspace(fonts, italic), optimize=True)
@@ -488,7 +518,7 @@ def main():
     GLYPHS.mkdir(parents=True)
     with ProcessPoolExecutor() as pool:
         cuts = [
-            {(o, w): pool.submit(cut_master, font, o, w) for o in OPSZ for w in WGHT}
+            {(o, w): pool.submit(cut_master, font, o, w) for o in OPSZ for w in CUT_FROM}
             for font in pool.map(grid_safe, INTER)
         ]
         fonts = [pool.submit(build, source, {m: c.result() for m, c in cut.items()})

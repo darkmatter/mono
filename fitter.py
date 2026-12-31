@@ -39,10 +39,14 @@ ADVANCE = {14: 1380, 32: 1265}
 OPSZ = (14, 32)
 WDTH = (75, 100, 125)  # in percent of the normal cell
 WGHT = (100, 400, 900)
+BOLD = 670  # what CSS calls 700. Only small letters have a master here, for OVAL.
 
 # Inter's bold letters fill the cell. Its light ones are narrower and would look tall
 # and skinny, so letters and digits are as wide as in a bolder weight of Inter.
-WIDTH_FROM = {100: 450, 400: 600, 900: 900}
+WIDTH_FROM = {100: 450, 400: 600, BOLD: 762, 900: 900}
+# How wide small letters are after that. The sides of a bold o are so heavy that it
+# looks round, and widened like the regular one it is a circle from semibold on.
+OVAL = {100: 1, 400: 1, BOLD: 0.94, 900: 0.94}
 SIDEBEARING_POWER = 1.3  # how fast side bearings give way when squeezing
 WIDEN_SHARE = 0.55  # part of the spare width a narrow letter's ink takes up
 LOOSEN = 25  # extra side space for letters about as wide as the cell
@@ -51,9 +55,9 @@ INK = {"I": 0.68, "t": 0.79, **signs.INK}
 GROWTH = 0.45  # the part of a bolder stroke's extra thickness that widens such a glyph
 # How much stems thin as a glyph is squeezed: heavy m and w need it to keep
 # their counters open, hairlines cannot afford it.
-STEM_POWER = {100: 0.1, 400: 0.3, 900: 0.6}
+STEM_POWER = {100: 0.1, 400: 0.3, BOLD: 0.46, 900: 0.6}
 # The same in the narrow cells, which squeeze every glyph alike.
-NARROW_POWER = {100: 0.1, 400: 0.3, 900: 0.9}
+NARROW_POWER = {100: 0.1, 400: 0.3, BOLD: 0.62, 900: 0.9}
 OVERHANG = 30  # how far ink may reach into the next cell
 SHAFT = 0.35  # least part of an arrow that is shaft,
 SHAFT_BETWEEN_HEADS = 0.14  # and of one whose heads alone overflow the cell
@@ -141,12 +145,18 @@ class Master(NamedTuple):
 
 
 MASTERS = [Master(o, d, w) for o in OPSZ for d in WDTH for w in WGHT]
+BOLD_MASTERS = [Master(o, d, BOLD) for o in OPSZ for d in WDTH]
 DEFAULT = Master(14, 100, 400)
-NEIGHBOURS = [
-    (m, n) for m, n in combinations(MASTERS, 2)
-    if abs(WDTH.index(m.wdth) - WDTH.index(n.wdth)) < 2
-    and abs(WGHT.index(m.wght) - WGHT.index(n.wght)) < 2
-]
+
+
+def neighbours(masters):
+    """The pairs of masters that are interpolated directly."""
+    weights = sorted({m.wght for m in masters})
+    return [
+        (m, n) for m, n in combinations(masters, 2)
+        if abs(WDTH.index(m.wdth) - WDTH.index(n.wdth)) < 2
+        and abs(weights.index(m.wght) - weights.index(n.wght)) < 2
+    ]
 
 
 class Room(NamedTuple):
@@ -195,9 +205,10 @@ class Fitter:
         self.stem = {cut: np.ptp(self.original(cut, "l")[0][:, 0]) for cut in fonts}
         self.groups = {}  # {name: "narrow", "wide" or None}
         self.forms = {}  # {name: {suffix: Room}}
-        self.moves = {m: {} for m in MASTERS}  # by source name and form, for marks and anchors
-        self.glyphs = {m: {} for m in MASTERS}
-        self.advances = {m: {} for m in MASTERS}
+        every = MASTERS + BOLD_MASTERS
+        self.moves = {m: {} for m in every}  # by source name and form, for marks and anchors
+        self.glyphs = {m: {} for m in every}
+        self.advances = {m: {} for m in every}
 
     def run(self):
         done = set()
@@ -220,9 +231,10 @@ class Fitter:
         zero = self.fonts[DEFAULT.inter]["hmtx"][name][0] <= 1 or name in self.marks
         zero = zero and name not in ENCLOSING
         flat = zero and self.is_flat(name)
+        masters = MASTERS + BOLD_MASTERS if flat or self.is_oval(base or name) else MASTERS
         for form, room in self.forms[name].items():
             drawn = {}
-            for m in MASTERS:
+            for m in masters:
                 source = self.fonts[m.inter]["glyf"][name]
                 if source.numberOfContours == 0:
                     shift = 0 if zero else (m.cell - self.fonts[m.inter]["hmtx"][name][0]) / 2
@@ -240,7 +252,7 @@ class Fitter:
             if drawn:
                 _, ends, flags = self.outline(DEFAULT.inter, name)
                 originals = {m: self.outline(m.inter, name)[0] for m in drawn}
-                settle(originals, drawn, NEIGHBOURS, ends, flags)
+                settle(originals, drawn, neighbours(masters), ends, flags)
                 for m, p in drawn.items():
                     slabs = self.slabs(m, name, room, p) if name in STEMMED else []
                     self.put(m, name, self.make(p, ends, flags, slabs), 0 if zero else None, form)
@@ -336,6 +348,12 @@ class Fitter:
         char = self.char(name)
         return char != "" and unicodedata.category(char) in ("Lu", "Ll", "Lt")
 
+    def is_oval(self, name):
+        """Whether OVAL applies: to small letters with some room in the cell."""
+        width = self.fonts[DEFAULT.inter]["hmtx"][name][0] / DEFAULT.cell
+        char = self.char(name)
+        return NARROW < width <= 1 and char != "" and unicodedata.category(char) == "Ll"
+
     def is_symbol(self, name):
         if "circled" in name or "squared" in name or name in SHAPE_NAMES:
             return True
@@ -408,6 +426,9 @@ class Fitter:
             # Punctuation, digits and signs sit in the middle of the cell;
             # letters keep the left/right balance Inter gave them.
             lsb = lsb + (cell - adv) * (1 - share) / 2 if letter else (a - target) / 2
+        if self.is_oval(name):
+            lsb += target * (1 - OVAL[m.wght]) / 2
+            target *= OVAL[m.wght]
         # That was the normal width. The others scale it, except for the stems.
         middle = (lsb + (loose + target) / 2) * k
         squeeze = min(1, target / own * max(1, k))
@@ -520,7 +541,7 @@ class Fitter:
 
     def fit_x(self, m, name, ink, stem):
         """x coordinates scaled to the ink width, stems compensated."""
-        t = WGHT.index(m.wght) - 1.0
+        t = np.interp(m.wght, WGHT, (-1, 0, 1))
         for _ in range(12):
             x = self.at_weight(m.opsz, name, t)[:, 0]
             t = 0.5 * t + 0.5 * self.weight_for_stem(m.opsz, stem / (ink / np.ptp(x)))

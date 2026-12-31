@@ -59,6 +59,7 @@ def place(char, p, parts, wght):
     x, y = p.T
     low, high = y.min(), y.max()
     middle = (low + high) / 2
+    grown, small = (np.interp(wght, list(by), list(by.values())) for by in (DOT, SMALL_DOT))
     if char in "()|":
         y[:] = np.interp(y, (low, high), BAR if char == "|" else BRACKET)
     elif char in "[]{}":
@@ -70,13 +71,13 @@ def place(char, p, parts, wght):
         # They grow from the baseline, and the upper ones down from their top.
         for c in parts:
             line = y[c].max() if y[c].min() > 400 else 0
-            y[c] = line + (y[c] - line) * DOT[wght] + (COLON if line and char in ":;" else 0)
-        x *= DOT[wght]
+            y[c] = line + (y[c] - line) * grown + (COLON if line and char in ":;" else 0)
+        x *= grown
     elif char in "!?¡¿\u0307":
         dot = p[min(parts, key=lambda c: np.ptp(y[c]))]
         (left, bottom), (right, top) = dot.min(0), dot.max(0)
         fixed = np.array([(left + right) / 2, top if char in "¡¿" else bottom])
-        dot[:] = fixed + (dot - fixed) * SMALL_DOT[wght]
+        dot[:] = fixed + (dot - fixed) * small
     elif char in "_‗":
         y += UNDERSCORE
     elif char in "'\"":
